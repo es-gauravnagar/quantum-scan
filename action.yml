@@ -1,0 +1,30 @@
+# quantum-scan: ignore-file
+name: "quantum-scan"
+description: "Fail or annotate when code uses cryptography that is not quantum-safe (RSA, ECDSA, ECDH, DH, DES, MD5, SHA-1, ...)."
+branding:
+  icon: "shield"
+  color: "purple"
+
+inputs:
+  path:
+    description: "Directory or file to scan, relative to the repository root"
+    required: false
+    default: "."
+  fail-on-findings:
+    description: "Fail the job when any finding is reported"
+    required: false
+    default: "true"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run quantum-scan
+      shell: bash
+      run: |
+        set +e
+        python3 "${{ github.action_path }}/quantum_scan.py" "${{ inputs.path }}" --github
+        status=$?
+        if [ "${{ inputs.fail-on-findings }}" = "true" ]; then
+          exit $status
+        fi
+        exit 0
